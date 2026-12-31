@@ -34,13 +34,13 @@ Tarjeta personalizada de Home Assistant para **controlar y supervisar un purific
 
 ## Características
 
-- **Cabecera** con logotipo degradado (con pulso cuando el purificador está en marcha), título, subtítulo y una píldora de estado a la derecha, centrada verticalmente con el título. La píldora muestra **Programado** (azul, con icono de calendario) mientras la programación automática está activada —en ámbar si faltan las horas o son iguales— y, cuando la programación está desactivada, el estado del purificador: Encendido / Apagado (o Sin datos / No disponible si la entidad falta o falla). Al pasar el ratón por «Programado» se muestra la franja horaria y al pulsarla se abre el historial de la automatización; la franja completa sigue visible en la sección Programación incluso cuando está plegada.
+- **Cabecera** con logotipo degradado (con pulso cuando el purificador está en marcha), título, subtítulo y una píldora de estado a la derecha, centrada verticalmente con el título. La píldora muestra **Programado** (azul, con icono de calendario) mientras la programación automática está activada —en ámbar si faltan las horas o son iguales— y, cuando la programación está desactivada, el estado del purificador: Encendido / Apagado (o Sin datos / No disponible si la entidad falta o falla). Al pasar el ratón por «Programado» se muestra el mismo resumen corto que en la sección Programación (`Auto · 00:30 → 01:30`, o `Auto · Sin horas` si las horas no son válidas) y al pulsarla se abre el historial de la automatización.
 - **Indicador circular (hero)** como indicador de estado y velocidad:
   - **Apagado**: anillo gris vacío con «Apagado» en el centro y sin animación.
   - **En marcha**: el anillo se colorea y pulsa según la velocidad del ventilador — **rojo** para Turbo (anillo completo), **azul** para Normal (dos tercios) y **violeta** para Silencio (un tercio); si la velocidad no se conoce, anillo cian completo. El pulso es más rápido cuanto mayor es la velocidad, el icono del ventilador gira en el mismo sentido y el centro muestra la velocidad (`Turbo`, `Normal`, `Silencio`) sobre la etiqueta «Velocidad».
-- **Sección Purificador**: botón grande que **pulsa el botón físico** del purificador a través del SwitchBot Bot (`switch.turn_on` sobre `switch.purificador`). Es una acción momentánea: muestra «Pulsando…» mientras se envía la orden, «Pulsado» durante ~1,3 s y vuelve a «Pulsar». No se usa como interruptor on/off.
-- **Sección Enchufe**:
-  - Interruptor del enchufe Shelly Plug S (`switch.turn_on` / `switch.turn_off`) con confirmación optimista y texto «Encendiendo…» / «Apagando…».
+- **Sección Controles**: agrupa los controles manuales del purificador y del enchufe, al estilo de las tarjetas Appliance y Ecowater.
+  - **Botón purificador**: botón grande que **pulsa el botón físico** del purificador a través del SwitchBot Bot (`switch.turn_on` sobre `switch.purificador`). Es una acción momentánea: muestra «Pulsando…» mientras se envía la orden, «Pulsado» durante ~1,3 s y vuelve a «Pulsar». No se usa como interruptor on/off.
+  - **Enchufe**: interruptor del Shelly Plug S (`switch.turn_on` / `switch.turn_off`) con confirmación optimista y texto «Encendiendo…» / «Apagando…».
   - Aviso ámbar cuando el enchufe está apagado recordando que el purificador no recibe corriente y que el botón SwitchBot no podrá encenderlo.
   - Tarjetas con el **consumo actual** (W) y la **energía total acumulada** (kWh); la potencia se muestra con 1 decimal por debajo de 100 W y sin decimales a partir de 100 W, y la energía con 2 decimales.
   - Deslizador **Consumo apagado** para el umbral (`input_number.set_value`) con el valor actual, la unidad y los límites `min`/`max`/`step` leídos de Home Assistant. Mientras arrastras no se llama a ningún servicio; al soltar se envía un único `set_value`.
@@ -50,11 +50,11 @@ Tarjeta personalizada de Home Assistant para **controlar y supervisar un purific
   - **Selectores de hora** nativos (`<input type="time">`) para la hora de encendido y la de apagado; cada cambio envía `input_datetime.set_datetime` con `HH:MM:00`.
   - Soporte de **horarios que cruzan medianoche** (por ejemplo `22:00 → 06:00`): la franja se dibuja en dos tramos y el próximo evento se calcula correctamente. Si las dos horas son iguales o faltan, se avisa en ámbar cuando la programación está activa.
   - Aviso informativo cuando la programación automática está desactivada, recordando que Node-RED no encenderá ni apagará el purificador a las horas indicadas.
-- **Secciones plegables** (Purificador, Enchufe y Programación):
-  - Pulsa cualquier punto de la cabecera de una sección para plegarla o desplegarla (botón con `aria-expanded`); la preferencia inicial se elige en el editor o con `purifier_collapsed`, `plug_collapsed` y `schedule_collapsed`.
+- **Secciones plegables** (Controles y Programación):
+  - Pulsa cualquier punto de la cabecera de una sección para plegarla o desplegarla (botón con `aria-expanded`); la preferencia inicial se elige en el editor o con `controls_collapsed` y `schedule_collapsed`.
   - **El estado plegado/desplegado se recuerda por usuario y por vista**: cada tarjeta guarda su propio estado según su entidad de estado y la ruta de la vista actual, así que la misma tarjeta en dos vistas mantiene estados independientes (por ejemplo, una vista compacta con todo plegado y otra con todo desplegado). Se guarda en el perfil de Home Assistant (datos de frontend del usuario) con una caché local en el navegador, y se mantiene al refrescar, al cambiar de vista y entre el navegador y la app móvil. Si quieres que varias tarjetas o vistas compartan el mismo estado, dales la misma `storage_key`.
-  - Al plegar, la cabecera muestra un **resumen en vivo**: estado y velocidad del ventilador en Purificador, estado del enchufe y potencia en Enchufe, y modo (Auto/Manual) con la franja horaria en Programación.
-  - Con las tres secciones plegadas la tarjeta queda en una vista compacta con cabecera e indicador circular.
+  - Al plegar, la cabecera muestra un **resumen en vivo**: estado del enchufe y consumo actual en Controles (por ejemplo `Encendido · 8,4 W`), y modo (Auto/Manual) con la franja horaria en Programación.
+  - Con las dos secciones plegadas la tarjeta queda en una vista compacta con cabecera e indicador circular.
 - **Entidades pulsables**: la píldora de estado, el indicador circular, las tarjetas de consumo/energía y las horas (cuando su entidad existe) abren el diálogo estándar de entidad de Home Assistant (`hass-more-info`) con su historial.
 - **Tolerancia a errores**: si una llamada a servicio falla, el estado pendiente se revierte y se muestra un banner rojo descartable con el error. Si una entidad no existe o está `unknown`/`unavailable`, su control se deshabilita y se muestra `—`. Si falta `sensor.purificador_estado`, el estado se estima a partir de la potencia y el umbral (con una pista al pasar el ratón).
 - **Diseño responsive** con *container queries*: se adapta al ancho real de la tarjeta (no al de la ventana), desde ~280–300 px hasta tarjetas anchas (el indicador circular crece a partir de 560 px y en tarjetas estrechas el título, el subtítulo y la píldora se compactan sin cortarse).
@@ -95,11 +95,9 @@ type: custom:air-purifier-card
 title: Purificador
 subtitle: Rowenta Intense Pure Air Connect XL
 show_subtitle: true
-show_purifier: true
-show_plug: true
+show_controls: true
 show_schedule: true
-purifier_collapsed: false
-plug_collapsed: false
+controls_collapsed: false
 schedule_collapsed: false
 # storage_key: ""   # vacío = automático por tarjeta y vista; mismo valor = compartir estado
 # language: auto    # auto | es | en | ca
@@ -124,10 +122,8 @@ entities:
 | `title` | `string` | `Purificador` | Título de la cabecera. |
 | `subtitle` | `string` | `Rowenta Intense Pure Air Connect XL` | Subtítulo de la cabecera. |
 | `show_subtitle` | `boolean` | `true` | Muestra u oculta el subtítulo. |
-| `show_purifier` | `boolean` | `true` | Muestra u oculta la sección Purificador (botón SwitchBot). |
-| `purifier_collapsed` | `boolean` | `false` | Si es `true`, la sección Purificador empieza plegada (la cabecera muestra el estado y la velocidad). |
-| `show_plug` | `boolean` | `true` | Muestra u oculta la sección Enchufe (interruptor, consumo, energía y umbral). |
-| `plug_collapsed` | `boolean` | `false` | Si es `true`, la sección Enchufe empieza plegada (la cabecera muestra el estado del enchufe y la potencia). |
+| `show_controls` | `boolean` | `true` | Muestra u oculta la sección Controles (botón SwitchBot, enchufe, consumo, energía y umbral). |
+| `controls_collapsed` | `boolean` | `false` | Si es `true`, la sección Controles empieza plegada (la cabecera muestra el estado del enchufe y el consumo). |
 | `show_schedule` | `boolean` | `true` | Muestra u oculta la sección Programación (interruptor Auto, línea de tiempo y horas). |
 | `schedule_collapsed` | `boolean` | `false` | Si es `true`, la sección Programación empieza plegada (la cabecera muestra Auto/Manual y la franja horaria). |
 | `storage_key` | `string` | vacío (automático) | Clave del estado recordado de secciones plegadas/desplegadas. Si se deja vacía, cada tarjeta recuerda su plegado según su entidad de estado (`estado`) y la ruta de la vista actual, de modo que la misma tarjeta en dos vistas es independiente. Escribe la misma clave en varias tarjetas o vistas si quieres que compartan el estado. |
@@ -139,12 +135,12 @@ Los identificadores por defecto son los de una instalación real con un **Rowent
 
 | Clave | Entidad por defecto | Tipo | Uso en la tarjeta |
 | --- | --- | --- | --- |
-| `estado` | `sensor.purificador_estado` | `sensor` | Estado del purificador (`on` / `off`): píldora de la cabecera (cuando la programación está desactivada), indicador circular y resumen de la sección Purificador. Si falta o no está disponible, se estima desde `potencia` y `consumo_apagado`. |
+| `estado` | `sensor.purificador_estado` | `sensor` | Estado del purificador (`on` / `off`): píldora de la cabecera (cuando la programación está desactivada) e indicador circular. Si falta o no está disponible, se estima desde `potencia` y `consumo_apagado`. |
 | `ventilador` | `sensor.purificador_ventilador` | `sensor` | Velocidad del ventilador (`turbo`, `normal`, `silencio`, `off`): color, relleno y pulso del anillo, texto central y giro del icono. |
 | `boton` | `switch.purificador` | `switch` (o `button`) | Botón físico del purificador mediante SwitchBot Bot. La tarjeta llama a `switch.turn_on` (o `button.press` si usas un `button`); es una acción momentánea, no un estado on/off. |
-| `enchufe` | `switch.rowenta` | `switch` | Interruptor del enchufe Shelly Plug S (`switch.turn_on` / `turn_off`) y aviso de enchufe apagado. |
+| `enchufe` | `switch.rowenta` | `switch` | Interruptor del enchufe Shelly Plug S (`switch.turn_on` / `turn_off`), aviso de enchufe apagado y resumen de la sección Controles cuando está plegada. |
 | `consumo_apagado` | `input_number.purificador_consumo_apagado` | `input_number` | Umbral de consumo apagado (W) mediante `input_number.set_value`; también se usa para estimar el estado si falta `estado`. |
-| `potencia` | `sensor.rowenta_power` | `sensor` | Consumo instantáneo (W): tarjeta Consumo, resumen del enchufe y estimación del estado. |
+| `potencia` | `sensor.rowenta_power` | `sensor` | Consumo instantáneo (W): tarjeta Consumo, resumen de Controles plegada y estimación del estado. |
 | `energia` | `sensor.rowenta_energy` | `sensor` | Energía total acumulada (kWh): tarjeta Total. |
 | `auto` | `input_boolean.purificador` | `input_boolean` | Activa o desactiva la programación automática (`input_boolean.turn_on` / `turn_off`). Mientras está activa, la píldora de la cabecera muestra «Programado». |
 | `hora_on` | `input_datetime.purificador_on` | `input_datetime` (solo hora) | Hora de encendido de la programación (`input_datetime.set_datetime`). |
@@ -196,7 +192,7 @@ El editor va incluido en el mismo `dist/air-purifier-card.js`; no hay un fichero
 - Se abre con el **lápiz de editar tarjeta** o al añadir la tarjeta desde **Añadir tarjeta → Air Purifier Card** (el selector de tarjetas abre directamente la configuración visual).
 - Si la edición se abre en modo YAML (por ejemplo, al crear una tarjeta manual con `type: custom:air-purifier-card`), activa el **editor visual** con el conmutador de la cabecera del diálogo o desde el menú **⋮ → Editar en el editor visual**.
 - **General**: idioma, título, subtítulo, visibilidad del subtítulo y clave de estado recordado (opcional; vacía = automática por tarjeta y vista).
-- **Apariencia y secciones**: mostrar u ocultar las secciones Purificador, Enchufe y Programación, y una casilla por sección para que empiece plegada al abrir la tarjeta.
+- **Apariencia y secciones**: mostrar u ocultar las secciones Controles y Programación, y una casilla por sección para que empiece plegada al abrir la tarjeta.
 - **Entidades del purificador**, **Entidades del enchufe** y **Entidades de la programación**: un selector por cada una de las 10 entidades, filtrado por dominio (`sensor`, `switch`, `input_number`, `input_boolean` o `input_datetime`) y con la entidad por defecto como texto de ayuda.
 - **Contador de entidades detectadas** con la configuración actual (por ejemplo, «Se detectan 10 de 10 entidades con la configuración actual»).
 
@@ -205,7 +201,7 @@ Cada campo vacío usa la entidad por defecto. Al elegir otra entidad se guarda e
 ## Comportamiento
 
 - **Estado del purificador**: se lee `estado` (`on`/`off`, también `Encendido`/`Apagado`, `true`/`false`, `1`/`0`…). Cualquier otro valor se muestra tal cual con tono azul. Si la entidad no existe, está `unknown` o `unavailable`, el estado se estima: con el enchufe apagado siempre es Apagado; si no, está encendido cuando `potencia > consumo_apagado`. El indicador y la píldora muestran entonces una pista al pasar el ratón («Estimado a partir del consumo eléctrico»).
-- **Píldora de estado de la cabecera**: si la programación automática (`auto`) está disponible y activada, la píldora muestra «Programado» con icono de calendario en azul (en ámbar si las horas no son válidas); su tooltip describe la franja horaria y al pulsarla se abre el historial de `auto`. Si la programación está desactivada o no hay entidad de automatización, la píldora muestra el estado del purificador (Encendido / Apagado / Sin datos / No disponible) y abre el historial de `estado` (o `potencia` si `estado` falta). Los cambios pendientes del interruptor Auto se reflejan de inmediato en la píldora.
+- **Píldora de estado de la cabecera**: si la programación automática (`auto`) está disponible y activada, la píldora muestra «Programado» con icono de calendario en azul (en ámbar si las horas no son válidas); su tooltip es el resumen corto `Auto · 00:30 → 01:30` (o `Auto · Sin horas`) y al pulsarla se abre el historial de `auto`. Si la programación está desactivada o no hay entidad de automatización, la píldora muestra el estado del purificador (Encendido / Apagado / Sin datos / No disponible) y abre el historial de `estado` (o `potencia` si `estado` falta). Los cambios pendientes del interruptor Auto se reflejan de inmediato en la píldora.
 - **Velocidad del ventilador**: se traduce `turbo` → Turbo, `normal` → Normal, `silencio` → Silencio y `off` → Apagado; el resto de valores se muestran tal cual. Con el purificador encendido, el anillo toma el color y el relleno de la velocidad (rojo completo para turbo, azul a dos tercios para normal, violeta a un tercio para silencio; cian completo si la velocidad no se reconoce), pulsa con un periodo más corto cuanto mayor es la velocidad y el icono del ventilador gira en consonancia. Si la velocidad no se conoce o no hay entidad de ventilador, el centro muestra «Encendido» sobre «Estado». Apagado, el anillo queda gris y vacío con «Apagado».
 - **Botón SwitchBot**: es una acción momentánea. Mientras la llamada está en curso el botón se deshabilita y muestra «Pulsando…»; al terminar muestra «Pulsado» durante 1,3 s. Si la llamada falla se muestra el banner de error.
 - **Confirmación optimista**: cada cambio (enchufe, programación automática, umbral y horas) se muestra de inmediato y se reconcilia cuando llega el nuevo estado. Si en 8 segundos no llega confirmación, la tarjeta vuelve al estado real.
@@ -217,11 +213,12 @@ Cada campo vacío usa la entidad por defecto. Al elegir otra entidad se guarda e
   - El marcador «Ahora» se coloca según la hora local y se refresca cada 30 segundos.
   - La próxima acción es el siguiente evento (encendido o apagado) contando desde ahora, también cuando cruza medianoche; se muestra como «Se enciende en 2 h 5 min» / «Se apaga en 45 min».
   - Con la programación automática desactivada la franja se dibuja en gris, el chip indica «Programación desactivada» y se muestra un aviso informativo. Con horas iguales o ausentes y la programación activa se muestra un aviso ámbar.
-- **Secciones plegables y estado recordado por vista**: las secciones Purificador, Enchufe y Programación se pliegan o despliegan pulsando cualquier punto de su cabecera (botón con `aria-expanded`). Cada cambio se guarda al instante en el perfil de Home Assistant del usuario (`frontend/set_user_data`) y en una caché de `localStorage` para aplicarlo sin parpadeo al recargar; al abrir la tarjeta se lee primero la caché local y después el perfil de Home Assistant (así el estado sigue al usuario entre el navegador y la app móvil).
+- **Secciones plegables y estado recordado por vista**: las secciones Controles y Programación se pliegan o despliegan pulsando cualquier punto de su cabecera (botón con `aria-expanded`). Cada cambio se guarda al instante en el perfil de Home Assistant del usuario (`frontend/set_user_data`) y en una caché de `localStorage` para aplicarlo sin parpadeo al recargar; al abrir la tarjeta se lee primero la caché local y después el perfil de Home Assistant (así el estado sigue al usuario entre el navegador y la app móvil).
   - **Clave automática (por defecto)**: `air-purifier-card-sections:<entidad estado>:<ruta de la vista>`, por ejemplo `air-purifier-card-sections:sensor.purificador_estado:/lovelace/purificador`. La misma tarjeta en dos vistas recuerda estados independientes y, al navegar entre vistas dentro de Home Assistant (evento `location-changed`), la tarjeta cambia a la clave de la nueva vista.
   - **Clave explícita (`storage_key`)**: `air-purifier-card-sections:<storage_key>`; todas las tarjetas o vistas que usen la misma clave comparten el estado.
-  - Orden de prioridad: último estado guardado por el usuario → `purifier_collapsed` / `plug_collapsed` / `schedule_collapsed` de la configuración → desplegadas. Si editas una de esas opciones en el editor o en el YAML, se descarta solo el estado recordado de esa sección y solo en la vista actual, para que el nuevo valor por defecto se aplique de inmediato. Si no hay perfil disponible (por ejemplo, sin conexión), se usa la caché local; si tampoco hay, se aplican los valores de configuración.
-  - Las tres secciones muestran su resumen en la cabecera solo cuando están plegadas.
+  - Orden de prioridad: último estado guardado por el usuario → `controls_collapsed` / `schedule_collapsed` de la configuración → desplegadas. Si editas una de esas opciones en el editor o en el YAML, se descarta solo el estado recordado de esa sección y solo en la vista actual, para que el nuevo valor por defecto se aplique de inmediato. Si no hay perfil disponible (por ejemplo, sin conexión), se usa la caché local; si tampoco hay, se aplican los valores de configuración.
+  - Las dos secciones muestran su resumen en la cabecera solo cuando están plegadas.
+  - Compatibilidad: si una configuración antigua usa `show_purifier` / `show_plug` o `purifier_collapsed` / `plug_collapsed`, se siguen respetando cuando no hay `show_controls` / `controls_collapsed`; el estado plegado guardado de las antiguas secciones Purificador y Enchufe se migra a Controles.
 - **Más información**: la píldora de estado, el indicador circular y las tarjetas de consumo, energía y horas emiten el evento `hass-more-info`, por lo que abren el diálogo estándar de entidad de Home Assistant. Si una entidad no existe en `hass.states`, el botón correspondiente se muestra deshabilitado.
 - **Idioma**: `auto` sigue el idioma de Home Assistant (`hass.language` o `hass.locale.language`); si no es `es`, `en` o `ca`, se usa inglés. Los números y horas se formatean con la configuración regional de Home Assistant (`hass.locale.language`) o, si se fuerza un idioma, con la de ese idioma.
 
@@ -246,8 +243,8 @@ El *harness* de `dev/` simula Home Assistant (`hass.states`, `callService`, `cal
 | `theme` | `light`, `dark` | Tema del harness |
 | `lang` | `es`, `en`, `ca` | Idioma de Home Assistant |
 | `w` | p. ej. `300`, `388`, `420`, `620` | Ancho de la tarjeta en píxeles |
-| `collapsed` | `purifier,plug,schedule` (lista separada por comas) | Secciones que empiezan plegadas |
-| `hide` | `purifier,plug,schedule` (lista separada por comas) | Secciones ocultas (`show_*: false`) |
+| `collapsed` | `controls,schedule` (lista separada por comas) | Secciones que empiezan plegadas |
+| `hide` | `controls,schedule` (lista separada por comas) | Secciones ocultas (`show_*: false`) |
 | `view` | `card`, `editor` | Muestra la tarjeta o el editor visual |
 | `fail` | `1` | Fuerza errores en las llamadas a servicio para probar el banner de error |
 | `view_path` | p. ej. `/lovelace/purificador` | Simula la ruta de la vista actual (clave de estado recordado por vista) |

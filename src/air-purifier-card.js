@@ -47,6 +47,19 @@ function emptySectionState() {
   return Object.fromEntries(SECTION_KEYS.map((key) => [key, null]));
 }
 
+/**
+ * Default collapsed state from the config. The merged "controls" section also
+ * honours the legacy `purifier_collapsed` / `plug_collapsed` flags.
+ */
+function sectionCollapsedDefault(config, key) {
+  const c = config || {};
+  if (key === "controls") {
+    if (c.controls_collapsed !== undefined) return c.controls_collapsed === true;
+    return c.purifier_collapsed === true || c.plug_collapsed === true;
+  }
+  return c[`${key}_collapsed`] === true;
+}
+
 function esc(value) {
   return String(value ?? "")
     .replaceAll("&", "&amp;")
@@ -169,8 +182,9 @@ class AirPurifierCard extends HTMLElement {
     const cleared = [];
     if (this._configured) {
       for (const key of SECTION_KEYS) {
-        const flag = `${key}_collapsed`;
-        if ((previous[flag] === true) !== (next[flag] === true)) cleared.push(key);
+        if (sectionCollapsedDefault(previous, key) !== sectionCollapsedDefault(next, key)) {
+          cleared.push(key);
+        }
       }
     }
     this._config = next;
@@ -199,16 +213,23 @@ class AirPurifierCard extends HTMLElement {
 
   getCardSize() {
     let size = 7;
-    if (this._config.show_purifier !== false) {
-      size += this._isSectionOpen("purifier") ? 2 : 1;
-    }
-    if (this._config.show_plug !== false) {
-      size += this._isSectionOpen("plug") ? 6 : 1;
+    if (this._controlsVisible()) {
+      size += this._isSectionOpen("controls") ? 8 : 1;
     }
     if (this._config.show_schedule !== false) {
       size += this._isSectionOpen("schedule") ? 7 : 1;
     }
     return size;
+  }
+
+  /**
+   * Whether the merged controls section is visible. Falls back to the legacy
+   * `show_purifier` / `show_plug` flags when `show_controls` is not set.
+   */
+  _controlsVisible() {
+    const c = this._config;
+    if (c.show_controls !== undefined) return c.show_controls !== false;
+    return c.show_purifier !== false || c.show_plug !== false;
   }
 
   getGridOptions() {
@@ -332,7 +353,7 @@ class AirPurifierCard extends HTMLElement {
     if (override !== null && override !== undefined) return override;
     const stored = this._sectionPrefs?.[key];
     if (typeof stored === "boolean") return stored;
-    return this._config[`${key}_collapsed`] !== true;
+    return !sectionCollapsedDefault(this._config, key);
   }
 
   // ---------------------------------------------------------------------------
@@ -386,6 +407,14 @@ class AirPurifierCard extends HTMLElement {
     const out = {};
     let count = 0;
     for (const key of SECTION_KEYS) {
+      if (key === "controls" && typeof source.controls !== "boolean") {
+        // Migrate prefs saved when Purifier and Plug were separate sections.
+        if (typeof source.purifier === "boolean" || typeof source.plug === "boolean") {
+          out.controls = source.purifier !== false && source.plug !== false;
+          count += 1;
+        }
+        continue;
+      }
       if (typeof source[key] === "boolean") {
         out[key] = source[key];
         count += 1;
@@ -699,16 +728,14 @@ class AirPurifierCard extends HTMLElement {
       </div>`;
     }
 
-    const showPurifier = this._config.show_purifier !== false;
-    const showPlug = this._config.show_plug !== false;
+    const showControls = this._controlsVisible();
     const showSchedule = this._config.show_schedule !== false;
 
     return `<div class="card">
       ${this._headerHTML(ids)}
       ${this._errorHTML()}
       ${this._heroHTML(ids)}
-      ${showPurifier ? this._purifierSectionHTML(ids) : ""}
-      ${showPlug ? this._plugSectionHTML(ids) : ""}
+      ${showControls ? this._controlsSectionHTML(ids) : ""}
       ${showSchedule ? this._scheduleSectionHTML(ids) : ""}
     </div>`;
   }
@@ -755,9 +782,8 @@ class AirPurifierCard extends HTMLElement {
         now: Date.now(),
       });
       const scheduled = this._l("status_scheduled");
-      const hint = sched.valid
-        ? this._l("auto_desc_on", { on: formatMinutes(sched.on), off: formatMinutes(sched.off) })
-        : this._l("auto_desc_on_no_times");
+      // Same short summary as the collapsed Schedule chip: "Auto · 00:30 → 01:30".
+      const hint = `${this._l("auto_value_on")} · ${this._scheduleRange(sched)}`;
       // Tooltip and accessible name describe the schedule; clicking opens the automation helper.
       const moreInfo = this._state(ids.auto)
         ? `data-action="more-info" data-entity="${esc(ids.auto)}"`
@@ -848,21 +874,29 @@ class AirPurifierCard extends HTMLElement {
   }
 
   // ---------------------------------------------------------------------------
-  // Section: Purifier (SwitchBot button)
+  // Section: Controls (SwitchBot button + Shelly Plug S, power/energy + threshold)
   // ---------------------------------------------------------------------------
 
-  _purifierSectionHTML(ids) {
-    const open = this._isSectionOpen("purifier");
-    const { info, label, tone } = this._estado(ids);
-    const fan = this._fan(ids);
+  _controlsSectionHTML(ids) {
+    const open = this._isSectionOpen("controls");
+    // Legacy configs without `show_controls` may still hide just one of the two controls.
+    const legacy = this._config.show_controls === undefined;
+    const showBoton = !legacy || this._config.show_purifier !== false;
+    const showPlug = !legacy || this._config.show_plug !== false;
+    if (!showBoton && !showPlug) return "";
+
+    // Collapsed: the header keeps a live summary of the plug state and power (like Ecowater).
     let summary = "";
     if (!open) {
-      const fanSuffix = info.status === "on" && fan.text ? ` · ${fan.text}` : "";
-      summary = `<span class="count-chip tone-${tone}"><ha-icon icon="mdi:air-purifier" style="--mdc-icon-size:12px"></ha-icon>${esc(label + fanSuffix)}</span>`;
+      const { desc, tone } = this._plugInfo(ids);
+      summary = `<span class="count-chip tone-${tone}"><ha-icon icon="mdi:power-plug" style="--mdc-icon-size:12px"></ha-icon>${esc(desc)}</span>`;
     }
-    return `<section class="section purifier ${open ? "" : "collapsed"}">
-      ${this._sectionHeadHTML("purifier", "section_purifier", summary)}
-      <div class="section-body">${this._purifierBodyHTML(ids)}</div>
+    return `<section class="section controls ${open ? "" : "collapsed"}">
+      ${this._sectionHeadHTML("controls", "section_controls", summary)}
+      <div class="section-body">
+        ${showBoton ? this._purifierBodyHTML(ids) : ""}
+        ${showPlug ? this._plugBodyHTML(ids) : ""}
+      </div>
     </section>`;
   }
 
@@ -897,21 +931,8 @@ class AirPurifierCard extends HTMLElement {
   }
 
   // ---------------------------------------------------------------------------
-  // Section: Plug (Shelly Plug S + power/energy + off threshold)
+  // Plug helpers (Shelly Plug S + power/energy + off threshold)
   // ---------------------------------------------------------------------------
-
-  _plugSectionHTML(ids) {
-    const open = this._isSectionOpen("plug");
-    const { desc, tone } = this._plugInfo(ids);
-    let summary = "";
-    if (!open) {
-      summary = `<span class="count-chip tone-${tone}"><ha-icon icon="mdi:power-plug" style="--mdc-icon-size:12px"></ha-icon>${esc(desc)}</span>`;
-    }
-    return `<section class="section plug ${open ? "" : "collapsed"}">
-      ${this._sectionHeadHTML("plug", "section_plug", summary)}
-      <div class="section-body">${this._plugBodyHTML(ids)}</div>
-    </section>`;
-  }
 
   _plugInfo(ids) {
     const plugSt = this._state(ids.enchufe);
@@ -943,7 +964,7 @@ class AirPurifierCard extends HTMLElement {
     const plug = `<button type="button" class="control plug tone-blue ${on ? "on" : ""}" role="switch" aria-checked="${on}" aria-label="${esc(this._l("plug_toggle_aria"))}" data-action="toggle" data-key="enchufe" ${disabled ? "disabled" : ""}>
       <span class="control-icon"><ha-icon icon="mdi:power-plug"></ha-icon></span>
       <span class="control-text">
-        <span class="control-label">${esc(this._l("section_plug"))}</span>
+        <span class="control-label">${esc(this._l("plug_label"))}</span>
         <span class="control-value">${esc(desc)}</span>
       </span>
       <span class="mini-switch" aria-hidden="true"><span class="mini-knob"></span></span>
@@ -1010,6 +1031,13 @@ class AirPurifierCard extends HTMLElement {
   // Section: Schedule (automatic switch + timeline + on/off time pickers)
   // ---------------------------------------------------------------------------
 
+  /** "00:30 → 01:30" or "Sin horas", shared by the collapsed chip and the header pill tooltip. */
+  _scheduleRange(sched) {
+    return sched.valid
+      ? `${formatMinutes(sched.on)} → ${formatMinutes(sched.off)}`
+      : this._l("schedule_no_times");
+  }
+
   _scheduleSectionHTML(ids) {
     const open = this._isSectionOpen("schedule");
     const auto = this._auto(ids);
@@ -1026,9 +1054,7 @@ class AirPurifierCard extends HTMLElement {
     if (!open) {
       const autoMissing = !auto.st && !auto.hasPending;
       const tone = autoMissing ? "grey" : auto.on ? "green" : "grey";
-      const range = sched.valid
-        ? `${formatMinutes(sched.on)} → ${formatMinutes(sched.off)}`
-        : this._l("schedule_no_times");
+      const range = this._scheduleRange(sched);
       const prefix = autoMissing ? "" : `${this._l(auto.on ? "auto_value_on" : "auto_value_off")} · `;
       summary = `<span class="count-chip tone-${tone}"><ha-icon icon="mdi:calendar-clock" style="--mdc-icon-size:12px"></ha-icon>${esc(prefix + range)}</span>`;
     }

@@ -15,19 +15,17 @@ const LANGUAGES = [
 ];
 
 /** Boolean options that default to `true` (saved only when set to false). */
-const SHOW_KEYS = ["show_purifier", "show_plug", "show_schedule"];
+const SHOW_KEYS = ["show_controls", "show_schedule"];
 const BOOLEAN_KEYS = ["show_subtitle", ...SHOW_KEYS];
 
 /** Section collapse options that default to `false` (saved only when set to true). */
-const COLLAPSE_KEYS = ["purifier_collapsed", "plug_collapsed", "schedule_collapsed"];
+const COLLAPSE_KEYS = ["controls_collapsed", "schedule_collapsed"];
 
 /** Helper keys for the boolean options with a custom helper text. */
 const BOOLEAN_HELPER_KEYS = {
   show_subtitle: "editor_show_subtitle_helper",
-  show_purifier: "editor_show_purifier_helper",
-  purifier_collapsed: "editor_purifier_collapsed_helper",
-  show_plug: "editor_show_plug_helper",
-  plug_collapsed: "editor_plug_collapsed_helper",
+  show_controls: "editor_show_controls_helper",
+  controls_collapsed: "editor_controls_collapsed_helper",
   show_schedule: "editor_show_schedule_helper",
   schedule_collapsed: "editor_schedule_collapsed_helper",
 };
@@ -139,10 +137,8 @@ class AirPurifierCardEditor extends HTMLElement {
     ];
     // Visibility toggles, each followed by the option to start that section collapsed.
     const appearance = [
-      { name: "show_purifier", selector: { boolean: {} } },
-      { name: "purifier_collapsed", selector: { boolean: {} } },
-      { name: "show_plug", selector: { boolean: {} } },
-      { name: "plug_collapsed", selector: { boolean: {} } },
+      { name: "show_controls", selector: { boolean: {} } },
+      { name: "controls_collapsed", selector: { boolean: {} } },
       { name: "show_schedule", selector: { boolean: {} } },
       { name: "schedule_collapsed", selector: { boolean: {} } },
     ];

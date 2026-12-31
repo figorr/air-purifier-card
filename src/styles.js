@@ -349,6 +349,8 @@ export const CARD_CSS = `
     border-color: color-mix(in srgb, var(--tone) 30%, transparent);
   }
   .control:disabled { opacity: .55; }
+  /* Stacked manual controls inside the merged Controles section (SwitchBot + plug). */
+  .section-body > .control + .control { margin-top: 8px; }
   .control-icon {
     display: grid;
     place-items: center;

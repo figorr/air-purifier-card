@@ -14,11 +14,10 @@ Tarjeta de Home Assistant para **controlar y supervisar un purificador Rowenta I
 
 - Cabecera con título, subtítulo y píldora de estado a la derecha, centrada con el título: muestra «Programado» (azul, con icono de calendario; ámbar si faltan las horas) mientras la programación automática está activada, o el estado del purificador (Encendido, Apagado, Sin datos o No disponible) cuando está desactivada.
 - Indicador circular como indicador de estado y velocidad: apagado en gris; en marcha, anillo y halo pulsante del color de la velocidad (rojo Turbo, azul Normal, violeta Silencio) con el relleno proporcional a la velocidad, icono de ventilador girando y la velocidad en el centro.
-- Sección Purificador: botón grande que pulsa el botón físico a través del SwitchBot Bot, con confirmación «Pulsando…» → «Pulsado».
-- Sección Enchufe: interruptor del Shelly Plug S, aviso si el enchufe está apagado, consumo actual (W), energía total (kWh) y deslizador del umbral «Consumo apagado».
+- Sección Controles: botón grande que pulsa el botón físico a través del SwitchBot Bot (con confirmación «Pulsando…» → «Pulsado»), interruptor del Shelly Plug S, aviso si el enchufe está apagado, consumo actual (W), energía total (kWh) y deslizador del umbral «Consumo apagado».
 - Sección Programación: interruptor de programación automática, línea de tiempo de 24 h con franja, marcador «Ahora» y próxima acción, y selectores de hora de encendido y apagado.
 - Horarios que cruzan medianoche (por ejemplo `22:00 → 06:00`) dibujados en dos tramos y aviso si las horas no son válidas.
-- Secciones Purificador, Enchufe y Programación plegables pulsando su cabecera, con un resumen en vivo cuando están plegadas (estado y velocidad, estado del enchufe y potencia, modo y franja horaria).
+- Secciones Controles y Programación plegables pulsando su cabecera, con un resumen en vivo cuando están plegadas (estado del enchufe y consumo, modo y franja horaria).
 - El estado plegado/desplegado se recuerda por usuario y por vista: la misma tarjeta en dos vistas mantiene estados independientes, se mantiene al refrescar y sigue al usuario entre el navegador y la app móvil.
 - Opciones para ocultar secciones y para que cada sección empiece plegada y obtener una vista compacta.
 - Entidades pulsables que abren el diálogo de Home Assistant con su historial.

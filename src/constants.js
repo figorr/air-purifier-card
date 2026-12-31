@@ -16,7 +16,7 @@ export const TICK_MS = 30000;
 export const BOTON_FLASH_MS = 1300;
 
 /** Collapsible sections, in display order. */
-export const SECTION_KEYS = ["purifier", "plug", "schedule"];
+export const SECTION_KEYS = ["controls", "schedule"];
 /** Prefix of the user-data / localStorage key that stores the open/closed state. */
 export const SECTIONS_STORAGE_PREFIX = "air-purifier-card-sections";
 

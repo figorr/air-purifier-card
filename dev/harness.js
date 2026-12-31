@@ -11,7 +11,7 @@ const failCalls = params.get("fail") === "1";
 const previewWidth = params.get("w");
 const viewPath = params.get("view_path");
 const storageKey = params.get("storage_key") || "";
-const SECTION_KEYS = ["purifier", "plug", "schedule"];
+const SECTION_KEYS = ["controls", "schedule"];
 const collapsed = (params.get("collapsed") || "")
   .split(",")
   .filter((key) => SECTION_KEYS.includes(key));
