@@ -1,3 +1,10 @@
+# [1.3.0](https://github.com/figorr/air-purifier-card/compare/v1.2.0...v1.3.0) (2026-12-31)
+
+
+### Features
+
+* merge purifier and plug into Controles and shorten schedule pill tooltip ([4de20b5](https://github.com/figorr/air-purifier-card/commit/4de20b57c6fb4754fa4d1c214ca5226d799388a1))
+
 # [1.2.0](https://github.com/figorr/air-purifier-card/compare/v1.1.0...v1.2.0) (2026-12-31)
 
 
