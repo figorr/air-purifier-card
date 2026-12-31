@@ -34,10 +34,10 @@ Tarjeta personalizada de Home Assistant para **controlar y supervisar un purific
 
 ## Características
 
-- **Cabecera** con logotipo degradado (con pulso cuando el purificador está en marcha), título, subtítulo y una píldora de estado: Encendido / Apagado (o Sin datos / No disponible si la entidad falta o falla).
-- **Indicador circular (hero)** con el estado del purificador en el centro, icono de ventilador que gira más rápido cuanto mayor es la velocidad (silencio → normal → turbo) y dos métricas pulsables:
-  - **Ventilador**: velocidad actual (`Silencio`, `Normal`, `Turbo`, `Apagado`…).
-  - **Programación**: `Auto` o `Manual` y la franja horaria configurada (`00:30 → 01:30`).
+- **Cabecera** con logotipo degradado (con pulso cuando el purificador está en marcha), título, subtítulo y, a la derecha, una columna con la píldora de estado (Encendido / Apagado, o Sin datos / No disponible si la entidad falta o falla) y debajo el resumen de la programación: `Auto · 00:30 → 01:30` en verde cuando la automatización está activa, `Manual` en gris cuando está desactivada y aviso ámbar si las horas no son válidas. Así se ve de un vistazo que la automatización está en marcha sin ocupar espacio en el cuerpo de la tarjeta.
+- **Indicador circular (hero)** como indicador de estado y velocidad:
+  - **Apagado**: anillo gris vacío con «Apagado» en el centro y sin animación.
+  - **En marcha**: el anillo se colorea y pulsa según la velocidad del ventilador — **rojo** para Turbo (anillo completo), **azul** para Normal (dos tercios) y **violeta** para Silencio (un tercio); si la velocidad no se conoce, anillo cian completo. El pulso es más rápido cuanto mayor es la velocidad, el icono del ventilador gira en el mismo sentido y el centro muestra la velocidad (`Turbo`, `Normal`, `Silencio`) sobre la etiqueta «Velocidad».
 - **Sección Purificador**: botón grande que **pulsa el botón físico** del purificador a través del SwitchBot Bot (`switch.turn_on` sobre `switch.purificador`). Es una acción momentánea: muestra «Pulsando…» mientras se envía la orden, «Pulsado» durante ~1,3 s y vuelve a «Pulsar». No se usa como interruptor on/off.
 - **Sección Enchufe**:
   - Interruptor del enchufe Shelly Plug S (`switch.turn_on` / `switch.turn_off`) con confirmación optimista y texto «Encendiendo…» / «Apagando…».
@@ -54,10 +54,10 @@ Tarjeta personalizada de Home Assistant para **controlar y supervisar un purific
   - Pulsa cualquier punto de la cabecera de una sección para plegarla o desplegarla (botón con `aria-expanded`); la preferencia inicial se elige en el editor o con `purifier_collapsed`, `plug_collapsed` y `schedule_collapsed`.
   - **El estado plegado/desplegado se recuerda por usuario y por vista**: cada tarjeta guarda su propio estado según su entidad de estado y la ruta de la vista actual, así que la misma tarjeta en dos vistas mantiene estados independientes (por ejemplo, una vista compacta con todo plegado y otra con todo desplegado). Se guarda en el perfil de Home Assistant (datos de frontend del usuario) con una caché local en el navegador, y se mantiene al refrescar, al cambiar de vista y entre el navegador y la app móvil. Si quieres que varias tarjetas o vistas compartan el mismo estado, dales la misma `storage_key`.
   - Al plegar, la cabecera muestra un **resumen en vivo**: estado y velocidad del ventilador en Purificador, estado del enchufe y potencia en Enchufe, y modo (Auto/Manual) con la franja horaria en Programación.
-  - Con las tres secciones plegadas la tarjeta queda en una vista compacta con cabecera, indicador circular y métricas.
-- **Entidades pulsables**: la píldora de estado, el indicador circular, las métricas, las tarjetas de consumo/energía y las horas (cuando su entidad existe) abren el diálogo estándar de entidad de Home Assistant (`hass-more-info`) con su historial.
+  - Con las tres secciones plegadas la tarjeta queda en una vista compacta con cabecera e indicador circular.
+- **Entidades pulsables**: la píldora de estado, el indicador circular, las tarjetas de consumo/energía y las horas (cuando su entidad existe) abren el diálogo estándar de entidad de Home Assistant (`hass-more-info`) con su historial.
 - **Tolerancia a errores**: si una llamada a servicio falla, el estado pendiente se revierte y se muestra un banner rojo descartable con el error. Si una entidad no existe o está `unknown`/`unavailable`, su control se deshabilita y se muestra `—`. Si falta `sensor.purificador_estado`, el estado se estima a partir de la potencia y el umbral (con una pista al pasar el ratón).
-- **Diseño responsive** con *container queries*: se adapta al ancho real de la tarjeta (no al de la ventana), desde ~280–300 px hasta tarjetas anchas (a partir de 560 px el indicador y las métricas se colocan en fila).
+- **Diseño responsive** con *container queries*: se adapta al ancho real de la tarjeta (no al de la ventana), desde ~280–300 px hasta tarjetas anchas (el indicador circular crece a partir de 560 px y en tarjetas estrechas el resumen de programación cabe bajo la píldora de estado).
 - **Tema claro y oscuro** usando las variables de Home Assistant (`--primary-text-color`, `--ha-card-background`, etc.).
 - **Editor visual** con grupos plegables, selector de entidades filtrado por dominio, título/subtítulo, opciones de visibilidad y plegado inicial de secciones, y contador de entidades detectadas.
 - **Accesibilidad**: roles ARIA en interruptores, sliders y línea de tiempo, foco visible y soporte de `prefers-reduced-motion` (desactiva el giro del ventilador y las animaciones).
@@ -140,7 +140,7 @@ Los identificadores por defecto son los de una instalación real con un **Rowent
 | Clave | Entidad por defecto | Tipo | Uso en la tarjeta |
 | --- | --- | --- | --- |
 | `estado` | `sensor.purificador_estado` | `sensor` | Estado del purificador (`on` / `off`): píldora de la cabecera, indicador circular y resumen de la sección Purificador. Si falta o no está disponible, se estima desde `potencia` y `consumo_apagado`. |
-| `ventilador` | `sensor.purificador_ventilador` | `sensor` | Velocidad del ventilador (`turbo`, `normal`, `silencio`, `off`): métrica Ventilador y giro del icono. |
+| `ventilador` | `sensor.purificador_ventilador` | `sensor` | Velocidad del ventilador (`turbo`, `normal`, `silencio`, `off`): color, relleno y pulso del anillo, texto central y giro del icono. |
 | `boton` | `switch.purificador` | `switch` (o `button`) | Botón físico del purificador mediante SwitchBot Bot. La tarjeta llama a `switch.turn_on` (o `button.press` si usas un `button`); es una acción momentánea, no un estado on/off. |
 | `enchufe` | `switch.rowenta` | `switch` | Interruptor del enchufe Shelly Plug S (`switch.turn_on` / `turn_off`) y aviso de enchufe apagado. |
 | `consumo_apagado` | `input_number.purificador_consumo_apagado` | `input_number` | Umbral de consumo apagado (W) mediante `input_number.set_value`; también se usa para estimar el estado si falta `estado`. |
@@ -205,7 +205,7 @@ Cada campo vacío usa la entidad por defecto. Al elegir otra entidad se guarda e
 ## Comportamiento
 
 - **Estado del purificador**: se lee `estado` (`on`/`off`, también `Encendido`/`Apagado`, `true`/`false`, `1`/`0`…). Cualquier otro valor se muestra tal cual con tono azul. Si la entidad no existe, está `unknown` o `unavailable`, el estado se estima: con el enchufe apagado siempre es Apagado; si no, está encendido cuando `potencia > consumo_apagado`. El indicador y la píldora muestran entonces una pista al pasar el ratón («Estimado a partir del consumo eléctrico»).
-- **Velocidad del ventilador**: se traduce `turbo` → Turbo, `normal` → Normal, `silencio` → Silencio y `off` → Apagado; el resto de valores se muestran tal cual. El icono del ventilador gira a tres velocidades (silencio, normal, turbo) solo cuando el purificador está encendido.
+- **Velocidad del ventilador**: se traduce `turbo` → Turbo, `normal` → Normal, `silencio` → Silencio y `off` → Apagado; el resto de valores se muestran tal cual. Con el purificador encendido, el anillo toma el color y el relleno de la velocidad (rojo completo para turbo, azul a dos tercios para normal, violeta a un tercio para silencio; cian completo si la velocidad no se reconoce), pulsa con un periodo más corto cuanto mayor es la velocidad y el icono del ventilador gira en consonancia. Si la velocidad no se conoce o no hay entidad de ventilador, el centro muestra «Encendido» sobre «Estado». Apagado, el anillo queda gris y vacío con «Apagado».
 - **Botón SwitchBot**: es una acción momentánea. Mientras la llamada está en curso el botón se deshabilita y muestra «Pulsando…»; al terminar muestra «Pulsado» durante 1,3 s. Si la llamada falla se muestra el banner de error.
 - **Confirmación optimista**: cada cambio (enchufe, programación automática, umbral y horas) se muestra de inmediato y se reconcilia cuando llega el nuevo estado. Si en 8 segundos no llega confirmación, la tarjeta vuelve al estado real.
 - **Errores**: si el servicio devuelve error, se revierte el cambio pendiente y aparece un banner rojo durante 9 segundos (descartable con la ✕).
@@ -221,7 +221,7 @@ Cada campo vacío usa la entidad por defecto. Al elegir otra entidad se guarda e
   - **Clave explícita (`storage_key`)**: `air-purifier-card-sections:<storage_key>`; todas las tarjetas o vistas que usen la misma clave comparten el estado.
   - Orden de prioridad: último estado guardado por el usuario → `purifier_collapsed` / `plug_collapsed` / `schedule_collapsed` de la configuración → desplegadas. Si editas una de esas opciones en el editor o en el YAML, se descarta solo el estado recordado de esa sección y solo en la vista actual, para que el nuevo valor por defecto se aplique de inmediato. Si no hay perfil disponible (por ejemplo, sin conexión), se usa la caché local; si tampoco hay, se aplican los valores de configuración.
   - Las tres secciones muestran su resumen en la cabecera solo cuando están plegadas.
-- **Más información**: la píldora de estado, el indicador circular, las métricas y las tarjetas de consumo, energía y horas emiten el evento `hass-more-info`, por lo que abren el diálogo estándar de entidad de Home Assistant. Si una entidad no existe en `hass.states`, el botón correspondiente se muestra deshabilitado.
+- **Más información**: la píldora de estado, el indicador circular y las tarjetas de consumo, energía y horas emiten el evento `hass-more-info`, por lo que abren el diálogo estándar de entidad de Home Assistant. Si una entidad no existe en `hass.states`, el botón correspondiente se muestra deshabilitado.
 - **Idioma**: `auto` sigue el idioma de Home Assistant (`hass.language` o `hass.locale.language`); si no es `es`, `en` o `ca`, se usa inglés. Los números y horas se formatean con la configuración regional de Home Assistant (`hass.locale.language`) o, si se fuerza un idioma, con la de ese idioma.
 
 ## Desarrollo

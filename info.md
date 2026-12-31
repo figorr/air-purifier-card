@@ -12,9 +12,8 @@ Tarjeta de Home Assistant para **controlar y supervisar un purificador Rowenta I
 
 ## Incluye
 
-- Cabecera con título, subtítulo y estado del purificador (Encendido, Apagado, Sin datos o No disponible).
-- Indicador circular con el estado en el centro e icono de ventilador que gira más rápido según la velocidad (silencio, normal, turbo).
-- Métricas de Ventilador y Programación (Auto/Manual y franja horaria).
+- Cabecera con título, subtítulo, píldora de estado del purificador (Encendido, Apagado, Sin datos o No disponible) y, debajo de ella, el resumen de la programación: `Auto · 00:30 → 01:30` en verde, `Manual` en gris o aviso ámbar si las horas no son válidas.
+- Indicador circular como indicador de estado y velocidad: apagado en gris; en marcha, anillo y halo pulsante del color de la velocidad (rojo Turbo, azul Normal, violeta Silencio) con el relleno proporcional a la velocidad, icono de ventilador girando y la velocidad en el centro.
 - Sección Purificador: botón grande que pulsa el botón físico a través del SwitchBot Bot, con confirmación «Pulsando…» → «Pulsado».
 - Sección Enchufe: interruptor del Shelly Plug S, aviso si el enchufe está apagado, consumo actual (W), energía total (kWh) y deslizador del umbral «Consumo apagado».
 - Sección Programación: interruptor de programación automática, línea de tiempo de 24 h con franja, marcador «Ahora» y próxima acción, y selectores de hora de encendido y apagado.

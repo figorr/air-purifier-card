@@ -96,7 +96,7 @@ export function inferOn({ power = null, threshold = null, plugOff = false } = {}
   return power > threshold;
 }
 
-/** Rough fan speed bucket used to animate the fan icon. */
+/** Rough fan speed bucket used to animate the fan icon and style the gauge ring. */
 export function fanSpeedClass(value) {
   if (typeof value !== "string") return "";
   const raw = value.trim().toLowerCase();
@@ -105,6 +105,29 @@ export function fanSpeedClass(value) {
   if (/(med|mid|normal|standard|est[aá]ndar|\b2\b)/.test(raw)) return "medium";
   if (/(alt|high|max|turbo|fuerte|boost|\b3\b|\b4\b)/.test(raw)) return "high";
   return "";
+}
+
+/**
+ * Colour tone for the gauge ring from the fan speed:
+ * turbo → red, normal → blue, silencio → violet ("" when unknown/off).
+ */
+export function fanTone(value) {
+  const speed = fanSpeedClass(value);
+  if (speed === "high") return "red";
+  if (speed === "medium") return "blue";
+  if (speed === "low") return "violet";
+  return "";
+}
+
+/**
+ * Fraction of the gauge ring filled for a fan speed: silencio 1/3, normal 2/3,
+ * turbo (or unknown while running) the full ring.
+ */
+export function fanGaugeFraction(value) {
+  const speed = fanSpeedClass(value);
+  if (speed === "low") return 1 / 3;
+  if (speed === "medium") return 2 / 3;
+  return 1;
 }
 
 // ---------------------------------------------------------------------------

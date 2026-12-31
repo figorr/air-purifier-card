@@ -5,7 +5,9 @@ import {
   clamp,
   energyDigits,
   estadoInfo,
+  fanGaugeFraction,
   fanSpeedClass,
+  fanTone,
   formatMinutes,
   inferOn,
   isAvailable,
@@ -155,6 +157,29 @@ test("fanSpeedClass maps the fan sensor values to an animation speed", () => {
   assert.equal(fanSpeedClass("desconocido"), "");
   assert.equal(fanSpeedClass(""), "");
   assert.equal(fanSpeedClass(null), "");
+});
+
+test("fanTone colours the gauge ring by fan speed", () => {
+  assert.equal(fanTone("turbo"), "red");
+  assert.equal(fanTone("Alto"), "red");
+  assert.equal(fanTone("normal"), "blue");
+  assert.equal(fanTone("Medio"), "blue");
+  assert.equal(fanTone("silencio"), "violet");
+  assert.equal(fanTone("Bajo"), "violet");
+  assert.equal(fanTone("off"), "");
+  assert.equal(fanTone("desconocido"), "");
+  assert.equal(fanTone(""), "");
+  assert.equal(fanTone(null), "");
+});
+
+test("fanGaugeFraction fills one third, two thirds or the full ring", () => {
+  assert.equal(fanGaugeFraction("silencio"), 1 / 3);
+  assert.equal(fanGaugeFraction("normal"), 2 / 3);
+  assert.equal(fanGaugeFraction("turbo"), 1);
+  // Unknown values while running keep the ring full (cyan fallback in the card).
+  assert.equal(fanGaugeFraction("off"), 1);
+  assert.equal(fanGaugeFraction("desconocido"), 1);
+  assert.equal(fanGaugeFraction(null), 1);
 });
 
 // ---------------------------------------------------------------------------

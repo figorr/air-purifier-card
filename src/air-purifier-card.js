@@ -5,7 +5,9 @@ import {
   clamp,
   energyDigits,
   estadoInfo,
+  fanGaugeFraction,
   fanSpeedClass,
+  fanTone,
   formatMinutes,
   inferOn,
   isAvailable,
@@ -196,12 +198,12 @@ class AirPurifierCard extends HTMLElement {
   }
 
   getCardSize() {
-    let size = 9;
+    let size = 7;
     if (this._config.show_purifier !== false) {
       size += this._isSectionOpen("purifier") ? 2 : 1;
     }
     if (this._config.show_plug !== false) {
-      size += this._isSectionOpen("plug") ? 5 : 1;
+      size += this._isSectionOpen("plug") ? 6 : 1;
     }
     if (this._config.show_schedule !== false) {
       size += this._isSectionOpen("schedule") ? 7 : 1;
@@ -734,10 +736,59 @@ class AirPurifierCard extends HTMLElement {
           ${subtitle ? `<div class="subtitle">${esc(subtitle)}</div>` : ""}
         </div>
       </div>
-      <button type="button" class="status tone-${tone} ${info.status} entity-link" ${this._moreInfoAttrs(linkId)}${hint} aria-label="${esc(this._l("gauge_aria", { state: label }))}">
-        <span class="status-dot"></span><span>${esc(label)}</span>
-      </button>
+      <div class="head-side">
+        <button type="button" class="status tone-${tone} ${info.status} entity-link" ${this._moreInfoAttrs(linkId)}${hint} aria-label="${esc(this._l("gauge_aria", { state: label }))}">
+          <span class="status-dot"></span><span>${esc(label)}</span>
+        </button>
+        ${this._headerScheduleHTML(ids)}
+      </div>
     </header>`;
+  }
+
+  /**
+   * Compact schedule summary under the status pill: "Auto · 00:30 → 01:30"
+   * while the automatic schedule is active, "Manual" when it is off. Purely
+   * informational; the controls live in the collapsible Schedule section.
+   */
+  _headerScheduleHTML(ids) {
+    const auto = this._auto(ids);
+    // No automation helper configured: nothing to summarise.
+    if (!auto.st && !auto.hasPending) return "";
+    const onTime = this._time(ids, "hora_on");
+    const offTime = this._time(ids, "hora_off");
+    const sched = scheduleInfo({
+      auto: auto.on,
+      on: onTime.minutes,
+      off: offTime.minutes,
+      now: Date.now(),
+    });
+    let tone = "grey";
+    let icon = "mdi:calendar-remove";
+    let text = this._l("state_unavailable");
+    let aria = text;
+    if (auto.available) {
+      if (auto.on) {
+        if (sched.valid) {
+          tone = "green";
+          icon = "mdi:calendar-sync";
+          const on = formatMinutes(sched.on);
+          const off = formatMinutes(sched.off);
+          text = `${this._l("auto_value_on")} · ${this._l("schedule_range", { on, off })}`;
+          aria = this._l("auto_desc_on", { on, off });
+        } else {
+          tone = "amber";
+          icon = "mdi:calendar-alert";
+          text = `${this._l("auto_value_on")} · ${this._l("schedule_no_times")}`;
+          aria = this._l("auto_desc_on_no_times");
+        }
+      } else {
+        text = this._l("auto_value_off");
+        aria = this._l("auto_desc_off");
+      }
+    }
+    return `<span class="head-sched tone-${tone}" aria-label="${esc(aria)}" title="${esc(aria)}">
+      <ha-icon icon="${icon}"></ha-icon><span>${esc(text)}</span>
+    </span>`;
   }
 
   _errorHTML() {
@@ -757,77 +808,35 @@ class AirPurifierCard extends HTMLElement {
     const { info, label, active } = this._estado(ids);
     const fan = this._fan(ids);
     const on = active;
-    const offset = GAUGE_CIRCUMFERENCE * (on ? 0 : 1);
+    // While running with a known fan speed the ring becomes a speed dial:
+    // silencio (violet, 1/3), normal (blue, 2/3) or turbo (red, full ring + fast pulse).
+    const speed = on ? fanSpeedClass(fan.raw) : "";
+    const fanKnown = Boolean(speed);
+    const tone = on ? fanTone(fan.raw) || "cyan" : "grey";
+    const fraction = on ? fanGaugeFraction(fan.raw) : 0;
+    const offset = GAUGE_CIRCUMFERENCE * (1 - fraction);
     const linkId = this._state(ids.estado) ? ids.estado : ids.potencia;
     const hint = info.inferred ? ` title="${esc(this._l("inferred_hint"))}"` : "";
-    const len = label.length > 12 ? "lg" : label.length > 9 ? "md" : "sm";
-    const gauge = `<button type="button" class="gauge-wrap ${on ? "on" : "off"} tone-${on ? "blue" : "grey"} entity-link" ${this._moreInfoAttrs(linkId)}${hint} aria-label="${esc(this._l("gauge_aria", { state: label }))}">
-      <svg class="gauge arc-gradient" viewBox="0 0 132 132" aria-hidden="true">
-        <defs>
-          <linearGradient id="apGauge" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#06b6d4"></stop>
-            <stop offset="0.55" stop-color="#0ea5e9"></stop>
-            <stop offset="1" stop-color="#6366f1"></stop>
-          </linearGradient>
-        </defs>
-        <circle class="gauge-track" cx="66" cy="66" r="${GAUGE_RADIUS}"></circle>
-        <circle class="gauge-arc" cx="66" cy="66" r="${GAUGE_RADIUS}" stroke-dasharray="${GAUGE_CIRCUMFERENCE.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}"></circle>
-      </svg>
-      <span class="gauge-center">
-        <span class="gauge-icon ${on ? fanSpeedClass(fan.raw) : ""}"><ha-icon icon="mdi:fan"></ha-icon></span>
-        <span class="gauge-value len-${len}">${esc(label)}</span>
-        <span class="gauge-label">${esc(this._l("gauge_state"))}</span>
-      </span>
-    </button>`;
-
-    const fanMetric = this._metricHTML({
-      entityId: ids.ventilador,
-      icon: "mdi:fan",
-      labelKey: "metric_fan_label",
-      value: fan.text === null ? "—" : fan.text,
-      sub: fan.text === null ? "" : this._l("metric_fan_sub"),
-      text: true,
-      na: fan.text === null,
-    });
-
-    const auto = this._auto(ids);
-    const onTime = this._time(ids, "hora_on");
-    const offTime = this._time(ids, "hora_off");
-    const sched = scheduleInfo({
-      auto: auto.on,
-      on: onTime.minutes,
-      off: offTime.minutes,
-      now: Date.now(),
-    });
-    const autoMissing = !auto.st && !auto.hasPending;
-    const range = sched.valid
-      ? this._l("metric_schedule_sub", { on: formatMinutes(sched.on), off: formatMinutes(sched.off) })
-      : this._l("metric_schedule_no_times");
-    const scheduleMetric = this._metricHTML({
-      entityId: autoMissing ? ids.hora_on : ids.auto,
-      icon: "mdi:calendar-clock",
-      labelKey: "metric_schedule_label",
-      value: autoMissing ? "—" : this._l(auto.on ? "auto_value_on" : "auto_value_off"),
-      sub: autoMissing ? "" : range,
-      text: true,
-      tone: auto.on ? "green" : "",
-      na: autoMissing,
-    });
-
-    return `<section class="hero" aria-label="${esc(this._l("gauge_state"))}">
-      ${gauge}
-      <div class="metrics">${fanMetric}${scheduleMetric}</div>
+    const main = fanKnown ? fan.text : label;
+    const caption = fanKnown ? this._l("gauge_speed") : this._l("gauge_state");
+    const len = main.length > 10 ? "lg" : main.length > 7 ? "md" : "sm";
+    const aria = fanKnown
+      ? this._l("gauge_aria_speed", { state: label, speed: fan.text })
+      : this._l("gauge_aria", { state: label });
+    const speedClass = fanKnown ? `speed-${speed}` : "";
+    return `<section class="hero">
+      <button type="button" class="gauge-wrap ${on ? "on" : "off"} tone-${tone} ${speedClass} entity-link" ${this._moreInfoAttrs(linkId)}${hint} aria-label="${esc(aria)}">
+        <svg class="gauge" viewBox="0 0 132 132" aria-hidden="true">
+          <circle class="gauge-track" cx="66" cy="66" r="${GAUGE_RADIUS}"></circle>
+          <circle class="gauge-arc" cx="66" cy="66" r="${GAUGE_RADIUS}" stroke-dasharray="${GAUGE_CIRCUMFERENCE.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}"></circle>
+        </svg>
+        <span class="gauge-center">
+          <span class="gauge-icon ${speed}"><ha-icon icon="mdi:fan"></ha-icon></span>
+          <span class="gauge-value len-${len}">${esc(main)}</span>
+          <span class="gauge-label">${esc(caption)}</span>
+        </span>
+      </button>
     </section>`;
-  }
-
-  _metricHTML({ entityId, icon, labelKey, value, unit = "", sub = "", tone = "", text = false, na = false }) {
-    const label = this._l(labelKey);
-    const valueHtml = `<span class="metric-value ${text ? "text" : ""} ${na ? "na" : ""}">${esc(value)}${unit ? `<span class="unit">${esc(unit)}</span>` : ""}</span>`;
-    return `<button type="button" class="metric ${tone ? `tone-${tone}` : ""} entity-link" ${this._moreInfoAttrs(entityId)}>
-      <span class="metric-top"><ha-icon icon="${icon}"></ha-icon><span>${esc(label)}</span></span>
-      ${valueHtml}
-      ${sub ? `<span class="metric-sub">${esc(sub)}</span>` : ""}
-    </button>`;
   }
 
   _tileHTML({ entityId, icon, labelKey, value, unit = "", sub = "", tone = "", na = false }) {
@@ -1037,7 +1046,7 @@ class AirPurifierCard extends HTMLElement {
       const tone = autoMissing ? "grey" : auto.on ? "green" : "grey";
       const range = sched.valid
         ? `${formatMinutes(sched.on)} → ${formatMinutes(sched.off)}`
-        : this._l("metric_schedule_no_times");
+        : this._l("schedule_no_times");
       const prefix = autoMissing ? "" : `${this._l(auto.on ? "auto_value_on" : "auto_value_off")} · `;
       summary = `<span class="count-chip tone-${tone}"><ha-icon icon="mdi:calendar-clock" style="--mdc-icon-size:12px"></ha-icon>${esc(prefix + range)}</span>`;
     }
@@ -1104,7 +1113,7 @@ class AirPurifierCard extends HTMLElement {
     if (!sched.auto) {
       chip = `<span class="count-chip tone-grey"><ha-icon icon="mdi:calendar-remove" style="--mdc-icon-size:12px"></ha-icon>${esc(this._l("schedule_disabled"))}</span>`;
     } else if (!sched.valid || !sched.next) {
-      chip = `<span class="count-chip tone-amber"><ha-icon icon="mdi:calendar-alert" style="--mdc-icon-size:12px"></ha-icon>${esc(this._l("metric_schedule_no_times"))}</span>`;
+      chip = `<span class="count-chip tone-amber"><ha-icon icon="mdi:calendar-alert" style="--mdc-icon-size:12px"></ha-icon>${esc(this._l("schedule_no_times"))}</span>`;
     } else {
       const key = sched.next.type === "on" ? "schedule_next_on" : "schedule_next_off";
       const tone = sched.next.type === "on" ? "blue" : "grey";
@@ -1123,7 +1132,7 @@ class AirPurifierCard extends HTMLElement {
       : this._l("timeline_aria_invalid");
     const windowLegend = sched.valid
       ? this._l("schedule_legend_window", { duration: this._durationText(sched.durationMinutes) })
-      : this._l("metric_schedule_no_times");
+      : this._l("schedule_no_times");
 
     return `<div class="timeline-card">
       <div class="timeline-head">

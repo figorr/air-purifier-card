@@ -34,7 +34,7 @@ export const CARD_CSS = `
     outline-offset: 2px;
   }
   .entity-link:disabled { cursor: default; }
-  .metric:disabled, .tile:disabled, .gauge-wrap:disabled, .status:disabled { opacity: 1; }
+  .tile:disabled, .gauge-wrap:disabled, .status:disabled { opacity: 1; }
   .tone-green { --tone: var(--ap-green); }
   .tone-cyan { --tone: var(--ap-cyan); }
   .tone-blue { --tone: var(--ap-blue); }
@@ -59,7 +59,21 @@ export const CARD_CSS = `
 
   /* Header ---------------------------------------------------------------- */
   .head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+  .brand { display: flex; align-items: center; gap: 11px; flex: 1 1 auto; min-width: 0; }
+  .head-side { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex: 0 0 auto; min-width: 0; max-width: 70%; }
+  .head-sched {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    max-width: 100%;
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: color-mix(in oklab, var(--tone, var(--ap-grey)) 72%, var(--ap-text));
+    white-space: nowrap;
+  }
+  .head-sched ha-icon { flex: none; --mdc-icon-size: 13px; }
+  .head-sched span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .logo {
     position: relative;
     display: grid;
@@ -186,18 +200,13 @@ export const CARD_CSS = `
   }
 
   /* Hero ------------------------------------------------------------------ */
-  .hero {
-    display: grid;
-    grid-template-columns: 138px minmax(0, 1fr);
-    align-items: center;
-    gap: 14px;
-    margin-top: 16px;
-  }
+  .hero { display: flex; justify-content: center; margin-top: 14px; padding: 6px 0 2px; }
   .gauge-wrap {
     position: relative;
     display: block;
-    width: 136px;
-    height: 136px;
+    flex: none;
+    width: 168px;
+    height: 168px;
     margin: 0 auto;
     padding: 0;
     border: 0;
@@ -206,19 +215,30 @@ export const CARD_CSS = `
   }
   .gauge-wrap.entity-link:hover:not(:disabled) { background: color-mix(in srgb, var(--ap-text) 4%, transparent); }
   .gauge { display: block; width: 100%; height: 100%; transform: rotate(-90deg); }
-  .gauge-track { fill: none; stroke: var(--ap-fill-strong); stroke-width: 10; }
+  .gauge-track { fill: none; stroke: var(--ap-fill-strong); stroke-width: 9; transition: stroke .3s; }
+  .gauge-wrap.off .gauge-track { stroke: color-mix(in srgb, var(--ap-grey) 42%, transparent); }
   .gauge-arc {
     fill: none;
     stroke: var(--tone, var(--ap-accent));
-    stroke-width: 10;
+    stroke-width: 9;
     stroke-linecap: round;
     transition: stroke-dashoffset .7s cubic-bezier(.22, .61, .36, 1), stroke .3s;
-    filter: drop-shadow(0 2px 6px color-mix(in srgb, var(--tone, var(--ap-accent)) 45%, transparent));
+    filter: drop-shadow(0 2px 7px color-mix(in srgb, var(--tone, var(--ap-accent)) 48%, transparent));
   }
-  .gauge.arc-gradient {
-    stroke: url(#apGauge);
-    filter: drop-shadow(0 2px 6px color-mix(in srgb, var(--ap-cyan) 45%, transparent));
+  .gauge-wrap.off .gauge-arc { opacity: 0; }
+  /* Pulsing halo around the ring while the purifier is running; faster with fan speed. */
+  .gauge-wrap.on::before {
+    content: "";
+    position: absolute;
+    inset: 5.3%;
+    border-radius: 50%;
+    border: 2px solid color-mix(in srgb, var(--tone, var(--ap-accent)) 62%, transparent);
+    animation: ap-ring 2.3s ease-out infinite;
+    pointer-events: none;
   }
+  .gauge-wrap.speed-low::before { animation-duration: 3.4s; }
+  .gauge-wrap.speed-medium::before { animation-duration: 2.3s; }
+  .gauge-wrap.speed-high::before { animation-duration: 1.45s; }
   .gauge-center {
     position: absolute;
     inset: 0;
@@ -226,69 +246,52 @@ export const CARD_CSS = `
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 4px;
+    gap: 3px;
     pointer-events: none;
   }
   .gauge-icon {
     display: grid;
     place-items: center;
-    width: 34px;
-    height: 34px;
+    width: 38px;
+    height: 38px;
     border-radius: 50%;
     color: var(--ap-muted);
     background: var(--ap-fill);
-    --mdc-icon-size: 21px;
-    transition: background .25s, color .25s;
+    --mdc-icon-size: 23px;
+    transition: background .25s, color .25s, box-shadow .25s;
   }
+  .gauge-wrap.off .gauge-icon { background: var(--ap-fill-strong); }
   .gauge-wrap.on .gauge-icon {
     color: #fff;
-    background: linear-gradient(135deg, #06b6d4, #0ea5e9 55%, #6366f1);
-    box-shadow: 0 4px 12px color-mix(in srgb, var(--ap-cyan) 38%, transparent);
+    background: linear-gradient(135deg, color-mix(in srgb, var(--tone) 70%, #fff), var(--tone));
+    box-shadow: 0 4px 14px color-mix(in srgb, var(--tone) 42%, transparent);
   }
-  .gauge-icon.low ha-icon { animation: ap-spin 2.8s linear infinite; }
-  .gauge-icon.medium ha-icon { animation: ap-spin 1.7s linear infinite; }
-  .gauge-icon.high ha-icon { animation: ap-spin .95s linear infinite; }
-  .gauge-value { max-width: 100%; padding: 0 18px; font-size: 21px; font-weight: 700; line-height: 1.05; letter-spacing: -0.4px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .gauge-value.len-md { font-size: 18px; letter-spacing: -0.3px; }
-  .gauge-value.len-lg { font-size: 15px; letter-spacing: -0.2px; }
-  .gauge-label {
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: .07em;
-    text-transform: uppercase;
-    color: var(--ap-muted);
-  }
-
-  .metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .metric {
-    display: block;
-    width: 100%;
-    min-width: 0;
-    padding: 9px 9px 10px;
-    border: 0;
-    border-radius: 15px;
-    text-align: left;
-    background: var(--ap-fill);
-  }
-  .metric-top {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    color: var(--ap-muted);
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: .04em;
-    text-transform: uppercase;
+  .gauge-icon.low ha-icon { animation: ap-spin 3.2s linear infinite; }
+  .gauge-icon.medium ha-icon { animation: ap-spin 1.9s linear infinite; }
+  .gauge-icon.high ha-icon { animation: ap-spin 1s linear infinite; }
+  .gauge-value {
+    max-width: 100%;
+    padding: 0 14px;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.4px;
+    text-align: center;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
-  .metric-top ha-icon { flex: none; --mdc-icon-size: 13px; }
-  .metric-top span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-  .metric-value { display: block; margin-top: 3px; font-size: 21px; font-weight: 700; line-height: 1.15; letter-spacing: -0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .metric-value.text { font-size: 17px; letter-spacing: -0.2px; }
-  .metric-value .unit { margin-left: 3px; font-size: 11.5px; font-weight: 600; letter-spacing: 0; color: var(--ap-muted); }
-  .metric-value.na { color: var(--ap-muted); font-weight: 600; }
-  .metric.tone-green .metric-value { color: color-mix(in oklab, var(--ap-green) 72%, var(--ap-text)); }
-  .metric-sub { display: block; margin-top: 1px; font-size: 10.5px; color: var(--ap-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gauge-value.len-md { font-size: 19px; letter-spacing: -0.3px; }
+  .gauge-value.len-lg { font-size: 15px; letter-spacing: -0.2px; }
+  .gauge-wrap.on .gauge-value { color: color-mix(in oklab, var(--tone) 78%, var(--ap-text)); }
+  .gauge-label {
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--ap-muted);
+  }
+  .gauge-wrap.on .gauge-label { color: color-mix(in oklab, var(--tone) 68%, var(--ap-muted)); }
 
   /* Sections -------------------------------------------------------------- */
   .section { margin-top: 16px; }
@@ -746,9 +749,7 @@ export const CARD_CSS = `
 
   /* Container queries (card inner width) ----------------------------------- */
   @container (max-width: 479px) {
-    /* Phone widths: the gauge sits on top and the metric tiles use the full width. */
-    .hero { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-    /* Slightly smaller subtitle so the full purifier model fits next to the status pill. */
+    /* Slightly smaller subtitle so the model name fits next to the status column. */
     .subtitle { font-size: 11px; }
   }
   @container (max-width: 419px) {
@@ -758,17 +759,16 @@ export const CARD_CSS = `
   @container (max-width: 359px) {
     /* Very narrow cards: let the model name wrap instead of cutting it with an ellipsis. */
     .subtitle { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.25; }
+    .title { font-size: 15px; }
+    .head-sched { font-size: 10px; gap: 3px; }
+    .head-sched ha-icon { --mdc-icon-size: 12px; }
   }
   @container (min-width: 560px) {
-    .hero { grid-template-columns: 150px minmax(0, 1fr); gap: 16px; }
-    .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .gauge-wrap { width: 184px; height: 184px; }
     .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @container (max-width: 350px) {
-    /* Very narrow cards: keep metric labels and section chips compact. */
-    .metric { padding: 9px 8px 10px; }
-    .metric-top { font-size: 9px; letter-spacing: .02em; gap: 3px; }
-    .metric-value.text { font-size: 15px; }
+    /* Very narrow cards: keep section controls compact. */
     .press-chip { padding: 7px 9px; font-size: 11px; }
     .control { gap: 9px; padding: 10px; }
     .timeline-head { gap: 6px; }
@@ -778,11 +778,18 @@ export const CARD_CSS = `
     .press-chip span { display: none; }
     .press-chip { padding: 8px; }
     .status { padding: 6px 8px; font-size: 11px; }
+    .title { font-size: 14px; }
+    .brand { gap: 8px; }
+    .logo { width: 36px; height: 36px; }
   }
 
   @keyframes ap-pulse {
     0% { transform: scale(.96); opacity: .8; }
     70%, 100% { transform: scale(1.18); opacity: 0; }
+  }
+  @keyframes ap-ring {
+    0% { transform: scale(.98); opacity: .7; }
+    70%, 100% { transform: scale(1.14); opacity: 0; }
   }
   @keyframes ap-blink {
     50% { opacity: .35; }
