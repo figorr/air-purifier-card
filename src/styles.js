@@ -60,20 +60,6 @@ export const CARD_CSS = `
   /* Header ---------------------------------------------------------------- */
   .head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .brand { display: flex; align-items: center; gap: 11px; flex: 1 1 auto; min-width: 0; }
-  .head-side { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex: 0 0 auto; min-width: 0; max-width: 70%; }
-  .head-sched {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    max-width: 100%;
-    font-size: 10.5px;
-    font-weight: 600;
-    line-height: 1.2;
-    color: color-mix(in oklab, var(--tone, var(--ap-grey)) 72%, var(--ap-text));
-    white-space: nowrap;
-  }
-  .head-sched ha-icon { flex: none; --mdc-icon-size: 13px; }
-  .head-sched span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .logo {
     position: relative;
     display: grid;
@@ -134,6 +120,8 @@ export const CARD_CSS = `
   }
   .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--tone); flex: none; }
   .status.on .status-dot { animation: ap-blink 1.6s ease-in-out infinite; }
+  .status ha-icon { flex: none; --mdc-icon-size: 15px; }
+  .status.scheduled { gap: 5px; padding: 5px 10px 5px 8px; }
 
   /* Banners --------------------------------------------------------------- */
   .alert {
@@ -759,9 +747,6 @@ export const CARD_CSS = `
   @container (max-width: 359px) {
     /* Very narrow cards: let the model name wrap instead of cutting it with an ellipsis. */
     .subtitle { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.25; }
-    .title { font-size: 15px; }
-    .head-sched { font-size: 10px; gap: 3px; }
-    .head-sched ha-icon { --mdc-icon-size: 12px; }
   }
   @container (min-width: 560px) {
     .gauge-wrap { width: 184px; height: 184px; }
@@ -777,10 +762,13 @@ export const CARD_CSS = `
   @container (max-width: 310px) {
     .press-chip span { display: none; }
     .press-chip { padding: 8px; }
+    .title { font-size: 15px; }
     .status { padding: 6px 8px; font-size: 11px; }
-    .title { font-size: 14px; }
+    .status.scheduled { padding: 5px 8px; gap: 4px; }
+  }
+  @container (max-width: 290px) {
     .brand { gap: 8px; }
-    .logo { width: 36px; height: 36px; }
+    .title { font-size: 14px; }
   }
 
   @keyframes ap-pulse {

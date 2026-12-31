@@ -24,7 +24,7 @@
   "gauge_aria": "Purifier status: {state}",
   "gauge_aria_speed": "Purifier status: {state}, speed {speed}",
   "schedule_no_times": "No times",
-  "schedule_range": "{on} → {off}",
+  "status_scheduled": "Scheduled",
   "auto_value_on": "Auto",
   "auto_value_off": "Manual",
   "plug_unavailable": "Disconnected",

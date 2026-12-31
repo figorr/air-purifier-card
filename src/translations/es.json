@@ -24,7 +24,7 @@
   "gauge_aria": "Estado del purificador: {state}",
   "gauge_aria_speed": "Estado del purificador: {state}, velocidad {speed}",
   "schedule_no_times": "Sin horas",
-  "schedule_range": "{on} → {off}",
+  "status_scheduled": "Programado",
   "auto_value_on": "Auto",
   "auto_value_off": "Manual",
   "plug_unavailable": "Sin conexión",

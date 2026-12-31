@@ -726,8 +726,6 @@ class AirPurifierCard extends HTMLElement {
           ? this._config.subtitle.trim()
           : this._l("subtitle");
     }
-    const linkId = this._state(ids.estado) ? ids.estado : ids.potencia;
-    const hint = info.inferred ? ` title="${esc(this._l("inferred_hint"))}"` : "";
     return `<header class="head">
       <div class="brand">
         <div class="logo ${active ? "live" : ""}"><ha-icon icon="mdi:air-purifier"></ha-icon></div>
@@ -736,59 +734,43 @@ class AirPurifierCard extends HTMLElement {
           ${subtitle ? `<div class="subtitle">${esc(subtitle)}</div>` : ""}
         </div>
       </div>
-      <div class="head-side">
-        <button type="button" class="status tone-${tone} ${info.status} entity-link" ${this._moreInfoAttrs(linkId)}${hint} aria-label="${esc(this._l("gauge_aria", { state: label }))}">
-          <span class="status-dot"></span><span>${esc(label)}</span>
-        </button>
-        ${this._headerScheduleHTML(ids)}
-      </div>
+      ${this._statusPillHTML(ids, { info, label, tone })}
     </header>`;
   }
 
   /**
-   * Compact schedule summary under the status pill: "Auto · 00:30 → 01:30"
-   * while the automatic schedule is active, "Manual" when it is off. Purely
-   * informational; the controls live in the collapsible Schedule section.
+   * Top-right status pill. While the automatic schedule is enabled it shows
+   * "Programado" (blue, amber when the times are missing) in the style of the
+   * Oven Card; otherwise it shows the purifier state (Encendido / Apagado…).
    */
-  _headerScheduleHTML(ids) {
+  _statusPillHTML(ids, { info, label, tone }) {
     const auto = this._auto(ids);
-    // No automation helper configured: nothing to summarise.
-    if (!auto.st && !auto.hasPending) return "";
-    const onTime = this._time(ids, "hora_on");
-    const offTime = this._time(ids, "hora_off");
-    const sched = scheduleInfo({
-      auto: auto.on,
-      on: onTime.minutes,
-      off: offTime.minutes,
-      now: Date.now(),
-    });
-    let tone = "grey";
-    let icon = "mdi:calendar-remove";
-    let text = this._l("state_unavailable");
-    let aria = text;
-    if (auto.available) {
-      if (auto.on) {
-        if (sched.valid) {
-          tone = "green";
-          icon = "mdi:calendar-sync";
-          const on = formatMinutes(sched.on);
-          const off = formatMinutes(sched.off);
-          text = `${this._l("auto_value_on")} · ${this._l("schedule_range", { on, off })}`;
-          aria = this._l("auto_desc_on", { on, off });
-        } else {
-          tone = "amber";
-          icon = "mdi:calendar-alert";
-          text = `${this._l("auto_value_on")} · ${this._l("schedule_no_times")}`;
-          aria = this._l("auto_desc_on_no_times");
-        }
-      } else {
-        text = this._l("auto_value_off");
-        aria = this._l("auto_desc_off");
-      }
+    if (auto.available && auto.on) {
+      const onTime = this._time(ids, "hora_on");
+      const offTime = this._time(ids, "hora_off");
+      const sched = scheduleInfo({
+        auto: true,
+        on: onTime.minutes,
+        off: offTime.minutes,
+        now: Date.now(),
+      });
+      const scheduled = this._l("status_scheduled");
+      const hint = sched.valid
+        ? this._l("auto_desc_on", { on: formatMinutes(sched.on), off: formatMinutes(sched.off) })
+        : this._l("auto_desc_on_no_times");
+      // Tooltip and accessible name describe the schedule; clicking opens the automation helper.
+      const moreInfo = this._state(ids.auto)
+        ? `data-action="more-info" data-entity="${esc(ids.auto)}"`
+        : "disabled";
+      return `<button type="button" class="status scheduled tone-${sched.valid ? "blue" : "amber"} entity-link" ${moreInfo} title="${esc(hint)}" aria-label="${esc(`${scheduled} · ${hint}`)}">
+        <ha-icon icon="mdi:calendar-clock"></ha-icon><span>${esc(scheduled)}</span>
+      </button>`;
     }
-    return `<span class="head-sched tone-${tone}" aria-label="${esc(aria)}" title="${esc(aria)}">
-      <ha-icon icon="${icon}"></ha-icon><span>${esc(text)}</span>
-    </span>`;
+    const linkId = this._state(ids.estado) ? ids.estado : ids.potencia;
+    const hint = info.inferred ? ` title="${esc(this._l("inferred_hint"))}"` : "";
+    return `<button type="button" class="status tone-${tone} ${info.status} entity-link" ${this._moreInfoAttrs(linkId)}${hint} aria-label="${esc(this._l("gauge_aria", { state: label }))}">
+      <span class="status-dot"></span><span>${esc(label)}</span>
+    </button>`;
   }
 
   _errorHTML() {

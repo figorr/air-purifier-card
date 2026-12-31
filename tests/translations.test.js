@@ -64,7 +64,9 @@ test("pickLanguage follows Home Assistant unless overridden", () => {
 
 test("translate interpolates placeholders and falls back to English", () => {
   assert.equal(translate(TRANSLATIONS, "es", "state_on"), "Encendido");
-  assert.equal(translate(TRANSLATIONS, "es", "schedule_range", { on: "00:30", off: "01:30" }), "00:30 → 01:30");
+  assert.equal(translate(TRANSLATIONS, "es", "status_scheduled"), "Programado");
+  assert.equal(translate(TRANSLATIONS, "en", "status_scheduled"), "Scheduled");
+  assert.equal(translate(TRANSLATIONS, "ca", "status_scheduled"), "Programat");
   assert.equal(
     translate(TRANSLATIONS, "es", "gauge_aria_speed", { state: "Encendido", speed: "Normal" }),
     "Estado del purificador: Encendido, velocidad Normal",

@@ -24,7 +24,7 @@
   "gauge_aria": "Estat del purificador: {state}",
   "gauge_aria_speed": "Estat del purificador: {state}, velocitat {speed}",
   "schedule_no_times": "Sense hores",
-  "schedule_range": "{on} → {off}",
+  "status_scheduled": "Programat",
   "auto_value_on": "Auto",
   "auto_value_off": "Manual",
   "plug_unavailable": "Sense connexió",
