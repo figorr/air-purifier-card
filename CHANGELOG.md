@@ -1,3 +1,10 @@
+## [1.3.1](https://github.com/figorr/air-purifier-card/compare/v1.3.0...v1.3.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* make the header status pill informational only ([be49b0c](https://github.com/figorr/air-purifier-card/commit/be49b0cbaefe3fb1e04e598b64d256a1656d1948))
+
 # [1.3.0](https://github.com/figorr/air-purifier-card/compare/v1.2.0...v1.3.0) (2026-12-31)
 
 
