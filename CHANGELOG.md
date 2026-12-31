@@ -1,3 +1,10 @@
+# [1.1.0](https://github.com/figorr/air-purifier-card/compare/v1.0.0...v1.1.0) (2026-12-31)
+
+
+### Features
+
+* header schedule summary and pulsing speed gauge ([fee282d](https://github.com/figorr/air-purifier-card/commit/fee282dbcc279181dc6fd2c1d95c90b834b294c0))
+
 # 1.0.0 (2026-12-31)
 
 

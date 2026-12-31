@@ -1,7 +1,7 @@
 export const CARD_TAG = "air-purifier-card";
 export const EDITOR_TAG = "air-purifier-card-editor";
 export const CARD_NAME = "Air Purifier Card";
-export const CARD_VERSION = "1.0.0";
+export const CARD_VERSION = "1.1.0";
 export const CARD_DESCRIPTION =
   "Control your Rowenta air purifier through a Shelly Plug S and SwitchBot Bot, with schedules and energy usage";
 export const DOCUMENTATION_URL = "https://github.com/figorr/air-purifier-card";
