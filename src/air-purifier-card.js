@@ -766,9 +766,10 @@ class AirPurifierCard extends HTMLElement {
   }
 
   /**
-   * Top-right status pill. While the automatic schedule is enabled it shows
-   * "Programado" (blue, amber when the times are missing) in the style of the
-   * Oven Card; otherwise it shows the purifier state (Encendido / Apagado…).
+   * Top-right status pill: informational only, like the other cards (no click /
+   * history dialog). While the automatic schedule is enabled it shows
+   * "Programado" (blue, amber when the times are missing); otherwise it shows
+   * the purifier state (Encendido / Apagado…).
    */
   _statusPillHTML(ids, { info, label, tone }) {
     const auto = this._auto(ids);
@@ -784,19 +785,14 @@ class AirPurifierCard extends HTMLElement {
       const scheduled = this._l("status_scheduled");
       // Same short summary as the collapsed Schedule chip: "Auto · 00:30 → 01:30".
       const hint = `${this._l("auto_value_on")} · ${this._scheduleRange(sched)}`;
-      // Tooltip and accessible name describe the schedule; clicking opens the automation helper.
-      const moreInfo = this._state(ids.auto)
-        ? `data-action="more-info" data-entity="${esc(ids.auto)}"`
-        : "disabled";
-      return `<button type="button" class="status scheduled tone-${sched.valid ? "blue" : "amber"} entity-link" ${moreInfo} title="${esc(hint)}" aria-label="${esc(`${scheduled} · ${hint}`)}">
+      return `<span class="status scheduled tone-${sched.valid ? "blue" : "amber"}" title="${esc(hint)}" aria-label="${esc(`${scheduled} · ${hint}`)}">
         <ha-icon icon="mdi:calendar-clock"></ha-icon><span>${esc(scheduled)}</span>
-      </button>`;
+      </span>`;
     }
-    const linkId = this._state(ids.estado) ? ids.estado : ids.potencia;
     const hint = info.inferred ? ` title="${esc(this._l("inferred_hint"))}"` : "";
-    return `<button type="button" class="status tone-${tone} ${info.status} entity-link" ${this._moreInfoAttrs(linkId)}${hint} aria-label="${esc(this._l("gauge_aria", { state: label }))}">
+    return `<span class="status tone-${tone} ${info.status}"${hint} aria-label="${esc(this._l("gauge_aria", { state: label }))}">
       <span class="status-dot"></span><span>${esc(label)}</span>
-    </button>`;
+    </span>`;
   }
 
   _errorHTML() {

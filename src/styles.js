@@ -34,7 +34,7 @@ export const CARD_CSS = `
     outline-offset: 2px;
   }
   .entity-link:disabled { cursor: default; }
-  .tile:disabled, .gauge-wrap:disabled, .status:disabled { opacity: 1; }
+  .tile:disabled, .gauge-wrap:disabled { opacity: 1; }
   .tone-green { --tone: var(--ap-green); }
   .tone-cyan { --tone: var(--ap-cyan); }
   .tone-blue { --tone: var(--ap-blue); }
@@ -113,10 +113,6 @@ export const CARD_CSS = `
     color: color-mix(in oklab, var(--tone) 74%, var(--ap-text));
     background: color-mix(in srgb, var(--tone) 13%, transparent);
     border: 1px solid color-mix(in srgb, var(--tone) 22%, transparent);
-  }
-  .status.entity-link:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--tone) 20%, transparent);
-    border-color: color-mix(in srgb, var(--tone) 38%, transparent);
   }
   .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--tone); flex: none; }
   .status.on .status-dot { animation: ap-blink 1.6s ease-in-out infinite; }
