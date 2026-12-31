@@ -1,3 +1,10 @@
+# [1.2.0](https://github.com/figorr/air-purifier-card/compare/v1.1.0...v1.2.0) (2026-12-31)
+
+
+### Features
+
+* center header pill and show Programado while scheduled ([fbf3f13](https://github.com/figorr/air-purifier-card/commit/fbf3f13d5bbc45d53dbaa666f643e5210c56d5eb))
+
 # [1.1.0](https://github.com/figorr/air-purifier-card/compare/v1.0.0...v1.1.0) (2026-12-31)
 
 
